@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+:root { --primary: #4338ca; --primary-light: #f5f3ff; --success: #10b981; --slate-400: #94a3b8; --slate-800: #1e293b; }
+body { font-family: 'Inter', sans-serif; background: #f8fafc; margin: 0; color: var(--slate-800); }
+.tab-active { color: var(--primary) !important; background-color: var(--primary-light); border-bottom: 4px solid var(--primary) !important; }
+.input-field { width: 100%; border: 2px solid #f1f5f9; padding: 14px; border-radius: 16px; outline: none; transition: 0.3s; background: #fff; font-weight: 500; }
+.input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.1); }
+.label-title { font-size: 0.65rem; font-weight: 900; color: var(--slate-400); text-transform: uppercase; margin-bottom: 6px; margin-left: 4px; display: block; }
+.room-card { transition: 0.3s; border-radius: 28px; background: white; border: 1px solid #f1f5f9; min-height: 120px; display: flex; flex-direction: column; border-top-width: 10px !important; }
+.room-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.05); }
+#table-weekly-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#table-weekly-grid th, #table-weekly-grid td { border: 1px solid #f1f5f9; padding: 10px 8px; text-align: center; height: 55px; }
+#table-weekly-grid th { background: #f8fafc; color: var(--slate-400); font-size: 10px; text-transform: uppercase; }
+.cell-booked { background: #eef2ff !important; color: var(--primary); border: 1px solid #c7d2fe !important; border-radius: 12px; line-height: 1.2; }
+.stat-card { background: white; padding: 28px; border-radius: 32px; border-left: 10px solid; box-shadow: 0 5px 15px rgba(0,0,0,0.02); }
+.stat-label { font-size: 0.7rem; font-weight: 900; color: #cbd5e1; text-transform: uppercase; margin-bottom: 8px; }
+.stat-value { font-size: 2rem; font-weight: 900; letter-spacing: -1px; }
+.section-title { font-weight: 900; text-transform: uppercase; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; }
+.indicator { width: 8px; height: 24px; border-radius: 4px; }
+.nav-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid #f1f5f9; background: white; cursor: pointer; transition: 0.2s; }
+.nav-btn:hover { background: var(--primary); color: white; }
+.animate-fade-in { animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+#toast-container > div { min-width: 280px; padding: 16px; border-radius: 20px; color: white; box-shadow: 0 10px 20px rgba(0,0,0,0.1); animation: slideIn 0.3s; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }

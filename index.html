@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homestay Master ERP v32.0</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
+    <div id="auth-screen" class="fixed inset-0 bg-indigo-900 z-[200] flex items-center justify-center p-4">
+        <div class="bg-white p-10 rounded-[40px] shadow-2xl w-full max-w-md border border-indigo-100 animate-fade-in">
+            <div class="text-center mb-8">
+                <i class="fas fa-user-shield text-5xl text-indigo-600 mb-4"></i>
+                <h2 id="auth-title" class="text-2xl font-black text-slate-800 uppercase">Homestay Master</h2>
+            </div>
+            <div class="space-y-4">
+                <input type="tel" id="auth-phone" class="input-field" placeholder="Số điện thoại...">
+                <div id="register-fields" class="hidden"><input type="text" id="auth-name" class="input-field" placeholder="Tên chủ homestay..."></div>
+                <button onclick="handleAuth()" id="auth-btn" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-xl hover:bg-indigo-700 transition-all">XÁC NHẬN</button>
+                <p class="text-center text-sm"><button onclick="toggleAuthMode()" class="text-indigo-600 font-bold underline" id="auth-toggle-btn">Đăng ký tài khoản</button></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <header class="bg-indigo-900 text-white p-4 sticky top-0 z-50 flex justify-between items-center shadow-lg">
+            <h1 class="text-xl font-black uppercase tracking-widest">Homestay Master</h1>
+            <div class="flex items-center gap-4">
+                <span id="user-display" class="text-xs font-bold bg-indigo-800 px-4 py-2 rounded-full border border-indigo-700"></span>
+                <button onclick="logout()" class="text-red-400 font-black uppercase text-xs hover:text-white"><i class="fas fa-power-off"></i></button>
+            </div>
+        </header>
+
+        <nav class="bg-white shadow flex sticky top-[64px] z-40 border-b">
+            <button onclick="switchTab('booking')" id="btn-booking" class="flex-1 py-5 tab-active border-r font-black uppercase text-xs">ĐẶT PHÒNG</button>
+            <button onclick="switchTab('rooms')" id="btn-rooms" class="flex-1 py-5 text-slate-400 border-r font-black uppercase text-xs">SƠ ĐỒ</button>
+            <button onclick="switchTab('reports')" id="btn-reports" class="flex-1 py-5 text-slate-400 font-black uppercase text-xs">BÁO CÁO</button>
+        </nav>
+
+        <main class="container mx-auto p-4 lg:p-8 space-y-10 pb-10">
+            <!-- TAB: ĐẶT PHÒNG -->
+            <section id="sec-booking" class="animate-fade-in">
+                <div class="max-w-2xl mx-auto bg-white p-8 rounded-[32px] shadow-xl border border-slate-200">
+                    <h2 class="text-2xl font-black mb-8 text-indigo-700 uppercase flex items-center gap-3"><i class="fas fa-calendar-plus"></i> Tạo Đặt Phòng</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2"><label class="label-title">Họ tên khách</label><input type="text" id="bk-name" class="input-field" placeholder="..."></div>
+                        <div><label class="label-title">Số điện thoại</label><input type="tel" id="bk-phone" class="input-field" placeholder="..."></div>
+                        <div><label class="label-title">Phòng</label><select id="bk-room-id" class="input-field font-bold text-indigo-600"></select></div>
+                        <div><label class="label-title">Ngày Check-in</label><input type="date" id="bk-in" class="input-field" onchange="autoCalculatePrice()"></div>
+                        <div><label class="label-title">Ngày Check-out</label><input type="date" id="bk-out" class="input-field" onchange="autoCalculatePrice()"></div>
+                        <div><label class="label-title">Thành tiền (VNĐ)</label><input type="number" id="bk-price" class="input-field" placeholder="Giá tự tính"></div>
+                        <div><label class="label-title">Nguồn</label><select id="bk-source" class="input-field"><option value="Facebook">Facebook</option><option value="Zalo">Zalo</option><option value="Booking.com">Booking.com</option><option value="Khách quen">Khách quen</option></select></div>
+                        <button onclick="addBooking()" class="md:col-span-2 bg-indigo-600 text-white py-5 rounded-2xl font-black text-lg shadow-xl hover:bg-indigo-700 active:scale-95 transition-all">LƯU ĐẶT PHÒNG</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: SƠ ĐỒ PHÒNG -->
+            <section id="sec-rooms" class="hidden animate-fade-in space-y-10">
+                <div><h3 class="section-title text-red-600"><span class="indicator bg-red-500"></span> Khách đang ở</h3><div id="grid-occupied" class="grid grid-cols-2 md:grid-cols-5 gap-6 mt-4"></div></div>
+                <div><h3 class="section-title text-orange-500"><span class="indicator bg-orange-500"></span> Sắp trả phòng (Trước 12h)</h3><div id="grid-checkout" class="grid grid-cols-2 md:grid-cols-5 gap-6 mt-4"></div></div>
+                <div><h3 class="section-title text-emerald-500"><span class="indicator bg-emerald-500"></span> Sắp nhận phòng (Trước 14h)</h3><div id="grid-checkin" class="grid grid-cols-2 md:grid-cols-5 gap-6 mt-4"></div></div>
+            </section>
+
+            <!-- TAB: BÁO CÁO -->
+            <section id="sec-reports" class="hidden animate-fade-in space-y-10">
+                <!-- BỘ LỌC TỔNG & NÚT RESET -->
+                <div class="bg-white p-6 rounded-[32px] shadow-sm border border-slate-200 flex flex-wrap items-center gap-6">
+                    <div class="flex items-center gap-2"><i class="fas fa-filter text-indigo-600"></i><span class="text-xs font-black uppercase text-slate-400">Bộ lọc:</span></div>
+                    <div class="flex items-center gap-3">
+                        <select id="report-view-type" onchange="toggleReportPicker()" class="text-xs font-bold border-2 border-slate-100 rounded-xl p-2 outline-none"><option value="day">Theo ngày</option><option value="month" selected>Theo tháng</option></select>
+                        <input type="date" id="report-date-picker" onchange="renderReports()" class="hidden text-xs font-bold border-2 border-slate-100 rounded-xl p-2 outline-none">
+                        <input type="month" id="report-month-picker" onchange="renderReports()" class="text-xs font-bold border-2 border-slate-100 rounded-xl p-2 outline-none">
+                    </div>
+                    <div class="flex items-center gap-3 border-l pl-6 ml-auto">
+                        <button onclick="confirmReset()" class="bg-rose-100 text-rose-600 text-[10px] px-4 py-2 rounded-lg font-black uppercase hover:bg-rose-600 hover:text-white transition-all"><i class="fas fa-trash-alt mr-2"></i> Reset dữ liệu</button>
+                    </div>
+                </div>
+
+                <!-- KPI -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="stat-card border-indigo-600"><p class="stat-label">Doanh thu kỳ này</p><h3 class="stat-value" id="stat-revenue">0đ</h3></div>
+                    <div class="stat-card border-emerald-500"><p class="stat-label">Tỉ lệ lấp phòng</p><h3 class="stat-value" id="stat-occupancy">0%</h3></div>
+                    <div class="stat-card border-amber-500"><p class="stat-label">Lượng khách mới</p><h3 class="stat-value" id="stat-booking-count">0</h3></div>
+                </div>
+
+                <!-- LỊCH TRÌNH & BIỂU ĐỒ -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 report-card">
+                        <div class="p-4 bg-indigo-50 flex justify-between items-center border-b">
+                            <h3 class="font-black text-xs text-indigo-900 uppercase">Lịch trình đêm lưu trú</h3>
+                            <div class="flex items-center gap-2">
+                                <button onclick="moveWeeklyGrid(-1)" class="nav-btn"><i class="fas fa-chevron-left"></i></button>
+                                <span id="weekly-grid-range" class="text-[10px] font-bold">...</span>
+                                <button onclick="moveWeeklyGrid(1)" class="nav-btn"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto"><table class="w-full text-[10px] border-collapse" id="table-weekly-grid"></table></div>
+                    </div>
+                    <div class="report-card p-6 flex flex-col items-center">
+                        <h3 class="font-black text-xs uppercase mb-4 self-start text-slate-500">Tỉ lệ nguồn khách (%)</h3>
+                        <div class="w-full h-64"><canvas id="sourceChart"></canvas></div>
+                        <div id="sourceLabels" class="mt-4 w-full grid grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- CHI TIẾT EXCEL -->
+                <div class="report-card">
+                    <div class="p-4 bg-slate-800 text-white flex justify-between items-center">
+                        <h3 class="font-black text-xs uppercase text-slate-300">Chi tiết & Xuất File</h3>
+                        <button onclick="exportToExcel()" class="bg-emerald-600 text-[10px] px-4 py-2 rounded-lg font-black uppercase"><i class="fas fa-file-excel mr-2"></i> Tải Excel</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm" id="table-detail-export">
+                            <thead class="bg-slate-50 text-[10px] uppercase text-slate-500">
+                                <tr><th class="p-5 text-left">Khách</th><th class="text-left">SĐT</th><th class="text-center">Phòng</th><th class="text-center">Vào</th><th class="text-center">Ra</th><th class="text-center">Đêm</th><th class="text-right p-5">Tổng tiền</th></tr>
+                            </thead>
+                            <tbody id="rpt-detail-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed top-20 right-4 z-[100] space-y-3"></div>
+    <script src="script.js"></script>
+</body>
+</html>
